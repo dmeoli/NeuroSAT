@@ -606,10 +606,10 @@
 \begin{frame}{Where the field went, and conclusions}
   \small
   \begin{itemize}
-    \item NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): a graph transformer queried
-          once before the search, whose inference is paid offline; the same direction of
+    \item NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): graph attention over sum-aggregating layers,
+          supervised and queried once before the search, whose inference is paid offline; the same direction of
           attention as GAT-Q-SAT.
-    \item Graph attention seems to help on structured problems (graph coloring), with a gap that
+    \item Graph attention seems to help on structured problems (flat graph coloring), with a gap that
           tends to grow with the size, and also when the model is trained on random formulas; on
           satisfiable uniform random 3-SAT Graph-Q-SAT is better.
     \item A Graph-Q-SAT as large as GAT-Q-SAT does not close the gap, attention in place
