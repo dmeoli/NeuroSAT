@@ -1,15 +1,7 @@
 \documentclass[aspectratio=169]{beamer}
 
-% The talk of the project, in English; neurosat-slides-it.tex defines
-% \italian and inputs this file, so that the Italian deck is the same file
-% with the other text of each \T{english}{italiano} pair.
-\ifdefined\italian
-  \usepackage[italian]{babel}
-  \newcommand{\T}[2]{#2}
-\else
-  \usepackage[english]{babel}
-  \newcommand{\T}[2]{#1}
-\fi
+% The talk of the project.
+\usepackage[english]{babel}
 
 % The same talk, set with the lamalunga theme: the violet of the original
 % deck is the primary, every other color, size and spacing follows from it.
@@ -47,8 +39,6 @@
 % the figures of Graph-Q-SAT and GAT-Q-SAT are those of the note in GATQSAT
 \graphicspath{{img/}{../GATQSAT/report/img/}{../GATQSAT/slides/img/}}
 
-% \upd{...} marks a number that the Colab campaign will change, as in the note
-\newcommand{\upd}[1]{#1}
 
 % the names of the original colors, now computed by the theme
 \colorlet{tan}{lamalunga-primary}
@@ -87,15 +77,11 @@
 % square of the spiral
 \setbeamerfont{title}{size=\modularsize{1.5}}
 
-\ifdefined\italian
-  \title{Approcci neuro-simbolici\\ al problema SAT}
-\else
-  \title{Neuro-symbolic Approaches\\ to the SAT Problem}
-\fi
+\title{Neuro-symbolic Approaches\\ to the SAT Problem}
 \subtitle{Intelligent Systems for Pattern Recognition\\ Reinforcement Learning}
 \author{\textcolor{lamalunga-primary}{\halo{Donato Meoli}}}
 \institute{\textcolor{lamalunga-accent}{\halo{Universit\`a di Pisa}}}
-\date{\halo{\T{Survey with coding project}{Survey con progetto di codice}}}
+\date{\halo{Survey with coding project}}
 
 \begin{document}
 
@@ -104,175 +90,135 @@
 \lamalungatitles{plain}
 
 % ==================================================================== problem
-\begin{frame}{\T{The SAT problem}{Il problema SAT}}
+\begin{frame}{The SAT problem}
   \begin{itemize}
-    \item \T{SAT: given a Boolean formula in conjunctive normal form}%
-          {SAT: data una formula booleana in forma normale congiuntiva}
+    \item SAT: given a Boolean formula in conjunctive normal form
           $\varphi=\bigwedge_j \big(\bigvee_{\ell \in C_j} \ell\big)$,
-          \T{is there an assignment of the variables that satisfies all its clauses? It
+          is there an assignment of the variables that satisfies all its clauses? It
           was the first problem proven NP-complete, and it is the engine of verification,
-          planning and synthesis.}%
-          {esiste un assegnamento delle variabili che ne soddisfa tutte le clausole? \`E
-          stato il primo problema dimostrato NP-completo, ed \`e il motore di verifica,
-          pianificazione e sintesi.}
-    \item \T{Modern solvers are CDCL: they \emph{decide} a variable, \emph{propagate}, and on
-          a \emph{conflict} learn a clause and backjump.}%
-          {I solutori moderni sono CDCL: \emph{decidono} una variabile, \emph{propagano}, e a
-          ogni \emph{conflitto} imparano una clausola e fanno backjump.}
-    \item \T{The branching heuristic (which variable to decide next, usually VSIDS) drives
+          planning and synthesis.
+    \item Modern solvers are CDCL: they \emph{decide} a variable, \emph{propagate}, and on
+          a \emph{conflict} learn a clause and backjump.
+    \item The branching heuristic (which variable to decide next, usually VSIDS) drives
           the performance, but its activity counters carry little information at the start
-          of the search.}%
-          {L'euristica di branching (quale variabile decidere, di solito VSIDS) determina le
-          prestazioni, ma all'inizio della ricerca i suoi contatori di attivit\`a dicono poco.}
-    \item \T{This project: learn the branching heuristic with two neuro-symbolic methods,
+          of the search.
+    \item This project: learn the branching heuristic with two neuro-symbolic methods,
           port both to a current PyTorch stack, check the port against the released
-          checkpoints, and measure where graph attention helps.}%
-          {Questo progetto: imparare l'euristica di branching con due metodi neuro-simbolici,
-          portarli entrambi a uno stack PyTorch attuale, verificare il port sui checkpoint
-          pubblicati, e misurare dove l'attenzione su grafo aiuta.}
+          checkpoints, and measure where graph attention helps.
   \end{itemize}
 \end{frame}
 
 % ==================================================================== roadmap
-\begin{frame}{\T{Roadmap}{Percorso}}
+\begin{frame}{Roadmap}
   \begin{columns}[t]
     \begin{column}{0.5\textwidth}
-      \T{Two ways to learn a SAT heuristic:}{Due modi di imparare un'euristica per SAT:}
+      Two ways to learn a SAT heuristic:
       \begin{itemize}
-        \item \T{Graph-Q-SAT: value-based reinforcement learning (DQN) with a graph network
-              on the graph of the formula, which applies to formulas of any size;}%
-              {Graph-Q-SAT: reinforcement learning basato sul valore (DQN) con una rete su
-              grafo sul grafo della formula, che si applica a formule di qualunque dimensione;}
-        \item \T{AlphaZeroSAT: self-play and MCTS with a convolutional policy and value
-              network on the clause $\times$ variable matrix, of fixed size.}%
-              {AlphaZeroSAT: self-play e MCTS con una rete convoluzionale di politica e valore
-              sulla matrice clausole $\times$ variabili, di dimensione fissa.}
+        \item Graph-Q-SAT: value-based reinforcement learning (DQN) with a graph network
+              on the graph of the formula, which applies to formulas of any size;
+        \item AlphaZeroSAT: self-play and MCTS with a convolutional policy and value
+              network on the clause $\times$ variable matrix, of fixed size.
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
-      \T{What I did:}{Che cosa ho fatto:}
+      What I did:
       \begin{itemize}
-        \item \T{ported Graph-Q-SAT from PyTorch~1.1 and AlphaZeroSAT from TensorFlow~1.x
-              and GSL to one current PyTorch / PyTorch Geometric stack;}%
-              {ho portato Graph-Q-SAT da PyTorch~1.1 e AlphaZeroSAT da TensorFlow~1.x e GSL a
-              un unico stack attuale PyTorch / PyTorch Geometric;}
-        \item \T{GAT-Q-SAT, which adds graph attention to Graph-Q-SAT, compared with it at
-              matched training set and with two controls;}%
-              {GAT-Q-SAT, che aggiunge l'attenzione su grafo a Graph-Q-SAT, confrontato con
-              esso a parit\`a di training set e con due controlli;}
-        \item \T{the restricted heuristics of Shirokikh et al.}%
-              {le euristiche ristrette di Shirokikh et al.}
+        \item ported Graph-Q-SAT from PyTorch~1.1 and AlphaZeroSAT from TensorFlow~1.x
+              and GSL to one current PyTorch / PyTorch Geometric stack;
+        \item GAT-Q-SAT, which adds graph attention to Graph-Q-SAT, compared with it at
+              matched training set and with two controls;
+        \item the restricted heuristics of Shirokikh et al.
       \end{itemize}
     \end{column}
   \end{columns}
   \vfill
-  {\footnotesize\color{gray} \T{Plan: learning on the graph of a formula $\to$ Graph-Q-SAT and
-  GAT-Q-SAT $\to$ AlphaZeroSAT $\to$ implementation $\to$ results.}{Piano: apprendimento sul
-  grafo di una formula $\to$ Graph-Q-SAT e GAT-Q-SAT $\to$ AlphaZeroSAT $\to$ implementazione
-  $\to$ risultati.}}
+  {\footnotesize\color{gray} Plan: learning on the graph of a formula $\to$ Graph-Q-SAT and
+  GAT-Q-SAT $\to$ AlphaZeroSAT $\to$ implementation $\to$ results.}
 \end{frame}
 
 % ================================================================ BACKGROUND
-\sectiondivider{\T{Background:\\ learning on\\ the graph of a CNF}{Background:\\ apprendimento sul\\ grafo di una CNF}}{%
+\sectiondivider{Background:\\ learning on\\ the graph of a CNF}{%
   \begin{itemize}
-    \item \T{The CNF as a graph}{La CNF come grafo}
+    \item The CNF as a graph
     \item Message Passing Neural Networks (MPNN)
-    \item \T{NeuroSAT, the first graph model for SAT}{NeuroSAT, il primo modello su grafo per SAT}
+    \item NeuroSAT, the first graph model for SAT
   \end{itemize}}{(ISPR -- survey)\\[2mm]
   \href{https://arxiv.org/abs/1704.01212}{Gilmer et al., \emph{Neural Message Passing for Quantum Chemistry}}.\\
   \href{https://arxiv.org/abs/1802.03685}{Selsam et al., \emph{Learning a SAT Solver from Single-Bit Supervision}}.}
 
-\begin{frame}{\T{The CNF as a graph}{La CNF come grafo}}
+\begin{frame}{The CNF as a graph}
   \begin{columns}[t]
     \begin{column}{0.6\textwidth}
-      \T{A CNF is naturally a bipartite graph:}{Una CNF \`e in modo naturale un grafo bipartito:}
+      A CNF is naturally a bipartite graph:
       \begin{itemize}
-        \item \T{a node for every variable (or literal) and every clause;}%
-              {un nodo per ogni variabile (o letterale) e per ogni clausola;}
-        \item \T{an edge between a variable and each clause in which it occurs, with the
+        \item a node for every variable (or literal) and every clause;
+        \item an edge between a variable and each clause in which it occurs, with the
               polarity as edge feature (in the view by literals, also an edge between $x$
-              and $\bar x$).}%
-              {un arco fra una variabile e ogni clausola in cui compare, con la polarit\`a come
-              feature dell'arco (nella vista per letterali, anche un arco fra $x$ e $\bar x$).}
+              and $\bar x$).
       \end{itemize}
       \vspace{2mm}
-      \T{The representation is invariant under permutations of variables and clauses, and
+      The representation is invariant under permutations of variables and clauses, and
       one network applies to formulas of any size, which the fixed-size CNN cannot do. It is
-      the representation of NeuroSAT and of Graph-Q-SAT.}%
-      {La rappresentazione \`e invariante per permutazioni di variabili e clausole, e una
-      sola rete si applica a formule di qualunque dimensione, cosa che la CNN a dimensione
-      fissa non pu\`o fare. \`E la rappresentazione di NeuroSAT e di Graph-Q-SAT.}
+      the representation of NeuroSAT and of Graph-Q-SAT.
     \end{column}
     \begin{column}{0.4\textwidth}
       \centering
       \footnotesize
       $\varphi=(x_1\vee \bar x_2)\wedge(\bar x_1 \vee x_2 \vee x_3)$\\[3mm]
       \begin{tabular}{c@{\hspace{6mm}}c}
-        \T{variables}{variabili} & \T{clauses}{clausole}\\\midrule
+        variables & clauses\\\midrule
         $x_1$ & \\
         $x_2$ & $c_1$\\
         $x_3$ & $c_2$\\
       \end{tabular}\\[3mm]
-      {\scriptsize \T{the edges carry the polarity $\{+,-\}$ of the literal.}%
-      {gli archi portano la polarit\`a $\{+,-\}$ del letterale.}}
+      {\scriptsize the edges carry the polarity $\{+,-\}$ of the literal.}
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Message Passing Neural Networks (MPNN)}
-  \T{A general framework for learning on graphs (Gilmer et al., 2017). Each node $v$ holds a
-  state $h_v^{t}$, and for $T$ rounds it exchanges messages with its neighbors $\mathcal N(v)$:}%
-  {Uno schema generale per l'apprendimento su grafi (Gilmer et al., 2017). Ogni nodo $v$ ha uno
-  stato $h_v^{t}$, e per $T$ round scambia messaggi con i suoi vicini $\mathcal N(v)$:}
+  A general framework for learning on graphs (Gilmer et al., 2017). Each node $v$ holds a
+  state $h_v^{t}$, and for $T$ rounds it exchanges messages with its neighbors $\mathcal N(v)$:
   \begin{align*}
-    \text{\T{message:}{messaggio:}}\quad & m_v^{t+1} = \sum_{w\in\mathcal N(v)} M_t\!\big(h_v^{t},\,h_w^{t},\,e_{vw}\big)\\[1mm]
-    \text{\T{update:}{aggiornamento:}}\quad  & h_v^{t+1} = U_t\!\big(h_v^{t},\,m_v^{t+1}\big)\\[1mm]
-    \text{\T{readout:}{lettura:}}\quad & \hat y = R\big(\{\,h_v^{T} : v\in G\,\}\big)
+    \text{message:}\quad & m_v^{t+1} = \sum_{w\in\mathcal N(v)} M_t\!\big(h_v^{t},\,h_w^{t},\,e_{vw}\big)\\[1mm]
+    \text{update:}\quad  & h_v^{t+1} = U_t\!\big(h_v^{t},\,m_v^{t+1}\big)\\[1mm]
+    \text{readout:}\quad & \hat y = R\big(\{\,h_v^{T} : v\in G\,\}\big)
   \end{align*}
   \begin{itemize}
-    \item \T{$M_t$ (message), $U_t$ (update, often a GRU or an LSTM) and $R$ (readout) are
-          learned and shared across the nodes and the rounds.}%
-          {$M_t$ (messaggio), $U_t$ (aggiornamento, spesso una GRU o una LSTM) e $R$ (lettura)
-          sono appresi e condivisi fra i nodi e fra i round.}
-    \item \T{Gated GNNs, GCN, GAT and the encode--process--decode network are all instances
-          of this template.}%
-          {Le GNN con gate, le GCN, le GAT e la rete encode--process--decode sono tutte
-          istanze di questo schema.}
+    \item $M_t$ (message), $U_t$ (update, often a GRU or an LSTM) and $R$ (readout) are
+          learned and shared across the nodes and the rounds.
+    \item Gated GNNs, GCN, GAT and the encode--process--decode network are all instances
+          of this template.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{\T{NeuroSAT: a SAT solver from single-bit supervision}{NeuroSAT: un solutore SAT da una supervisione di un bit}}
+\begin{frame}{NeuroSAT: a SAT solver from single-bit supervision}
   \begin{columns}[t]
     \begin{column}{0.54\textwidth}
       \footnotesize
-      \T{Literal and clause embeddings}{Embedding di letterali e clausole}
+      Literal and clause embeddings
       $L^{(t)}\!\in\!\mathbb{R}^{2n\times d}$, $C^{(t)}\!\in\!\mathbb{R}^{m\times d}$;
-      \T{bipartite adjacency $M$; perceptrons}{adiacenza bipartita $M$; percettroni}
-      $L_{\text{msg}},C_{\text{msg}},L_{\text{vote}}$; \T{LSTM updates}{aggiornamenti LSTM}
-      $L_u,C_u$. \T{One round:}{Un round:}
+      bipartite adjacency $M$; perceptrons
+      $L_{\text{msg}},C_{\text{msg}},L_{\text{vote}}$; LSTM updates
+      $L_u,C_u$. One round:
       \begin{align*}
         (C^{(t+1)}\!,C_h^{(t+1)}) &\leftarrow C_u\big([\,C_h^{(t)},\,M^{\!\top} L_{\text{msg}}(L^{(t)})\,]\big)\\
         (L^{(t+1)}\!,L_h^{(t+1)}) &\leftarrow L_u\big([\,L_h^{(t)},\,F(L^{(t)}),\,M\,C_{\text{msg}}(C^{(t+1)})\,]\big)
       \end{align*}
-      \T{after $T$ rounds, vote and average:}{dopo $T$ round, voto e media:}
+      after $T$ rounds, vote and average:
       \[
         L_*^{(T)}\leftarrow L_{\text{vote}}(L^{(T)}),\qquad
         y^{(T)}\leftarrow \operatorname{mean}\big(L_*^{(T)}\big).
       \]
-      \T{$F$ swaps each literal with its complement.}{$F$ scambia ogni letterale con il suo complemento.}
+      $F$ swaps each literal with its complement.
     \end{column}
     \begin{column}{0.46\textwidth}
       \begin{itemize}
-        \item \T{Trained only as a classifier of satisfiability (one bit per formula).}%
-              {Addestrato solo come classificatore di soddisfacibilit\`a (un bit per formula).}
-        \item \T{Yet it learns to find satisfying assignments, which appear in the votes of
-              the literals.}%
-              {Eppure impara a trovare assegnamenti che soddisfano la formula, che compaiono
-              nei voti dei letterali.}
-        \item \T{It established the graph view of a CNF, on which Graph-Q-SAT is built.}%
-              {Ha stabilito la vista a grafo di una CNF, su cui \`e costruito Graph-Q-SAT.}
-        \item \T{Limitation: a standalone solver, not competitive in running time with CDCL.}%
-              {Limite: un solutore a s\'e, non competitivo nel tempo con CDCL.}
+        \item Trained only as a classifier of satisfiability (one bit per formula).
+        \item Yet it learns to find satisfying assignments, which appear in the votes of
+              the literals.
+        \item It established the graph view of a CNF, on which Graph-Q-SAT is built.
+        \item Limitation: a standalone solver, not competitive in running time with CDCL.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -281,87 +227,66 @@
 % ================================================================ GRAPH-Q-SAT
 \sectiondivider{Graph-Q-SAT\\[2.5mm]{\Large\&}\\[2.5mm]GAT-Q-SAT}{%
   \begin{itemize}
-    \item \T{Reinforcement learning for branching}{Reinforcement learning per il branching}
+    \item Reinforcement learning for branching
     \item Background \begin{itemize}\item Deep Q-Learning (DQN)\item Graph Networks\end{itemize}
-    \item \T{Model: encode--process--decode}{Modello: encode--process--decode}
-    \item \T{Graph attention (GAT) and two controls}{Attenzione su grafo (GAT) e due controlli}
-  \end{itemize}}{(ISPR + RL -- \T{survey with extra coding}{survey con codice aggiuntivo})\\[2mm]
+    \item Model: encode--process--decode
+    \item Graph attention (GAT) and two controls
+  \end{itemize}}{(ISPR + RL -- survey with extra coding)\\[2mm]
   \href{https://arxiv.org/abs/1909.11830}{Kurin et al., \emph{Can Q-Learning with Graph
   Networks Learn a Generalizable Branching Heuristic for a SAT Solver?}}}
 
-\begin{frame}{\T{Branching as a Markov Decision Process}{Il branching come processo decisionale di Markov}}
-  \T{Graph-Q-SAT turns the CDCL search into an MDP $(\mathcal S,\mathcal A,P,r,\gamma)$:}%
-  {Graph-Q-SAT trasforma la ricerca CDCL in un MDP $(\mathcal S,\mathcal A,P,r,\gamma)$:}
+\begin{frame}{Branching as a Markov Decision Process}
+  Graph-Q-SAT turns the CDCL search into an MDP $(\mathcal S,\mathcal A,P,r,\gamma)$:
   \begin{itemize}
-    \item \T{state $s$: the formula simplified by the partial assignment, with the learned
-          clauses, as a bipartite graph;}%
-          {stato $s$: la formula semplificata dall'assegnamento parziale, con le clausole
-          imparate, come grafo bipartito;}
-    \item \T{action $a$: an unassigned variable with a truth value, i.e., one decision;}%
-          {azione $a$: una variabile libera con un valore di verit\`a, cio\`e una decisione;}
-    \item \T{reward $r=-0.1$ at every non-terminal step and $0$ at termination, so that
-          maximizing the return minimizes the number of decisions.}%
-          {ricompensa $r=-0.1$ a ogni passo non terminale e $0$ alla fine, quindi
-          massimizzare il ritorno minimizza il numero di decisioni.}
+    \item state $s$: the formula simplified by the partial assignment, with the learned
+          clauses, as a bipartite graph;
+    \item action $a$: an unassigned variable with a truth value, i.e., one decision;
+    \item reward $r=-0.1$ at every non-terminal step and $0$ at termination, so that
+          maximizing the return minimizes the number of decisions.
   \end{itemize}
   \vspace{1mm}
-  \T{The goal is the action-value function}{L'obiettivo \`e la funzione di valore delle azioni}
+  The goal is the action-value function
   \[
     Q^\star(s,a)=\mathbb E\big[\,r + \gamma \max_{a'} Q^\star(s',a')\,\big]
     \qquad\text{(Bellman)},
   \]
-  \T{and the heuristic is $\pi(s)=\arg\max_a Q^\star(s,a)$ over the variable nodes.}%
-  {e l'euristica \`e $\pi(s)=\arg\max_a Q^\star(s,a)$ sui nodi variabile.}
+  and the heuristic is $\pi(s)=\arg\max_a Q^\star(s,a)$ over the variable nodes.
 \end{frame}
 
 \begin{frame}{Deep Q-Learning (DQN)}
-  \T{$Q^\star$ is approximated by a network $Q_\theta$, fitted by minimizing the
-  temporal-difference error over a replay buffer $\mathcal D$:}%
-  {$Q^\star$ \`e approssimata da una rete $Q_\theta$, adattata minimizzando l'errore di
-  differenza temporale su un replay buffer $\mathcal D$:}
+  $Q^\star$ is approximated by a network $Q_\theta$, fitted by minimizing the
+  temporal-difference error over a replay buffer $\mathcal D$:
   \[
     \mathcal L(\theta)=\mathbb E_{(s,a,r,s')\sim\mathcal D}\!\left[
       \Big(\underbrace{r+\gamma\max_{a'}Q_{\theta^-}(s',a')}_{\text{TD target}}-Q_\theta(s,a)\Big)^{2}
     \right]
   \]
   \begin{itemize}
-    \item \T{the target network $\theta^-$, a copy of $\theta$ refreshed every 10 updates,
-          stabilizes the target;}%
-          {la target network $\theta^-$, una copia di $\theta$ aggiornata ogni 10 passi,
-          stabilizza il target;}
-    \item \T{the replay buffer (20000 transitions, sampled uniformly) breaks the correlation
-          between consecutive transitions;}%
-          {il replay buffer (20000 transizioni, campionate in modo uniforme) rompe la
-          correlazione fra transizioni consecutive;}
-    \item \T{$\varepsilon$-greedy exploration: a random action with probability
-          $\varepsilon$, otherwise $\arg\max_a Q_\theta$.}%
-          {esplorazione $\varepsilon$-greedy: un'azione a caso con probabilit\`a
-          $\varepsilon$, altrimenti $\arg\max_a Q_\theta$.}
+    \item the target network $\theta^-$, a copy of $\theta$ refreshed every 10 updates,
+          stabilizes the target;
+    \item the replay buffer (20000 transitions, sampled uniformly) breaks the correlation
+          between consecutive transitions;
+    \item $\varepsilon$-greedy exploration: a random action with probability
+          $\varepsilon$, otherwise $\arg\max_a Q_\theta$.
   \end{itemize}
-  \T{The number of actions changes along an episode (two per unassigned variable), and
-  hence $Q_\theta$ is a graph network that scores each variable node.}%
-  {Il numero di azioni cambia lungo un episodio (due per variabile libera), e quindi
-  $Q_\theta$ \`e una rete su grafo che d\`a un punteggio a ogni nodo variabile.}
+  The number of actions changes along an episode (two per unassigned variable), and
+  hence $Q_\theta$ is a graph network that scores each variable node.
 \end{frame}
 
-\begin{frame}{\T{Model: the encode--process--decode graph network}{Modello: la rete encode--process--decode}}
+\begin{frame}{Model: the encode--process--decode graph network}
   \begin{columns}[c]
     \begin{column}{0.4\textwidth}
       \footnotesize
-      \T{A graph-network block (Battaglia et al.) updates the edges, then the nodes, then
-      the global attribute:}{Un blocco graph network (Battaglia et al.) aggiorna gli archi,
-      poi i nodi, poi l'attributo globale:}
+      A graph-network block (Battaglia et al.) updates the edges, then the nodes, then
+      the global attribute:
       \begin{align*}
         e_{ij}' &= \phi^e(e_{ij}, v_i, v_j, u)\\
         v_i'    &= \phi^v\big(\textstyle\sum_{j\in\mathcal N_i} e_{ij}', v_i, u\big)\\
         u'      &= \phi^u(\bar e', \bar v', u)
       \end{align*}
-      \T{$\phi$ are perceptrons; the sum is the aggregation $\rho$ of the figure. The
+      $\phi$ are perceptrons; the sum is the aggregation $\rho$ of the figure. The
       encoder and the decoder act on each element independently; the core block is applied
-      $M=4$ times with shared weights, and the decoder gives two $Q$-values per variable.}%
-      {i $\phi$ sono percettroni; la somma \`e l'aggregazione $\rho$ della figura. Encoder e
-      decoder agiscono su ogni elemento in modo indipendente; il blocco centrale \`e applicato
-      $M=4$ volte con pesi condivisi, e il decoder d\`a due $Q$-value per variabile.}
+      $M=4$ times with shared weights, and the decoder gives two $Q$-values per variable.
     \end{column}
     \begin{column}{0.6\textwidth}
       \centering
@@ -371,59 +296,42 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{\T{Configuration and measure}{Configurazione e misura}}
+\begin{frame}{Configuration and measure}
   \begin{columns}[t]
     \begin{column}{0.5\textwidth}
-      \T{The configuration of Kurin et al.:}{La configurazione di Kurin et al.:}
+      The configuration of Kurin et al.:
       \begin{itemize}
-        \item \T{node features: 2-dimensional one-hot (variable or clause); edge features: the
-              polarity; the global attribute: a constant;}%
-              {feature dei nodi: one-hot a 2 dimensioni (variabile o clausola); feature degli
-              archi: la polarit\`a; l'attributo globale: una costante;}
-        \item \T{embeddings of size 32 from the encoder, perceptrons with 64 hidden units in
-              the core, $M=4$ rounds; 71144 parameters;}%
-              {embedding di dimensione 32 dall'encoder, percettroni con 64 unit\`a nascoste nel
-              blocco centrale, $M=4$ round; 71144 parametri;}
-        \item \T{Adam at $2\cdot10^{-5}$, $\gamma=0.99$, minibatches of 64, 50000 updates, at
-              most 500 decisions of the model per episode (the cap).}%
-              {Adam a $2\cdot10^{-5}$, $\gamma=0.99$, minibatch di 64, 50000 aggiornamenti, al
-              pi\`u 500 decisioni del modello per episodio (il cap).}
+        \item node features: 2-dimensional one-hot (variable or clause); edge features: the
+              polarity; the global attribute: the scalar $0$;
+        \item embeddings of size 32 from the encoder, perceptrons with 64 hidden units in
+              the core, $M=4$ rounds; 71144 parameters;
+        \item Adam at $2\cdot10^{-5}$, $\gamma=0.99$, minibatches of 64, 50000 updates, at
+              most 500 decisions of the model per episode (the cap).
       \end{itemize}
     \end{column}
     \begin{column}{0.5\textwidth}
-      \T{The measure, MRIR:}{La misura, MRIR:}
+      The measure, MRIR:
       \[
-        \text{MRIR}=\operatorname{median}\frac{\#\text{iter}_{\text{MiniSat}}}{\#\text{iter}_{\text{\T{model}{modello}}}}
+        \text{MRIR}=\operatorname{median}\frac{\#\text{iter}_{\text{MiniSat}}}{\#\text{iter}_{\text{model}}}
       \]
-      \T{the Median Relative Iteration Reduction over the instances of a family: above $1$ the
+      the Median Relative Iteration Reduction over the instances of a family: above $1$ the
       model takes fewer decisions than MiniSat. After the cap, VSIDS takes the remaining
-      decisions.}%
-      {la Median Relative Iteration Reduction sulle istanze di una famiglia: sopra $1$ il
-      modello prende meno decisioni di MiniSat. Dopo il cap, VSIDS prende le decisioni
-      rimanenti.}
+      decisions.
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------- GAT
-\begin{frame}{\T{Improvement idea: graph attention}{Idea di miglioramento: l'attenzione su grafo}}
+\begin{frame}{Improvement idea: graph attention}
   \begin{itemize}
-    \item \T{In the core block a node sums the messages of all its neighbors with the same
+    \item In the core block a node sums the messages of all its neighbors with the same
           weight; on a random formula the clauses are statistically alike, but in a
           structured one they often play different roles (in graph coloring, ``at least one
-          color'' for a node and ``different colors'' for the ends of an edge).}%
-          {Nel blocco centrale un nodo somma i messaggi di tutti i suoi vicini con lo stesso
-          peso; in una formula random le clausole sono statisticamente uguali, ma in una
-          strutturata hanno spesso ruoli diversi (nel graph coloring, ``almeno un colore'' per
-          un nodo e ``colori diversi'' per gli estremi di un arco).}
-    \item \T{Idea: weight the neighbors by learned coefficients that depend on the edge
-          embeddings, i.e., a Graph Attention Network (GAT) inside the core block.}%
-          {Idea: pesare i vicini con coefficienti appresi che dipendono dagli embedding degli
-          archi, cio\`e una Graph Attention Network (GAT) dentro il blocco centrale.}
-    \item \T{In the terms of Battaglia et al., a non-local block inserted in the full
-          graph-network block.}%
-          {Nei termini di Battaglia et al., un blocco non locale inserito nel blocco graph
-          network completo.}
+          color'' for a node and ``different colors'' for the ends of an edge).
+    \item Idea: weight the neighbors by learned coefficients that depend on the edge
+          embeddings, i.e., a Graph Attention Network (GAT) inside the core block.
+    \item In the terms of Battaglia et al., a non-local block inserted in the full
+          graph-network block.
   \end{itemize}
   \vfill
   {\footnotesize\color{gray} \href{https://arxiv.org/abs/1710.10903}{Veli\v{c}kovi\'c et al.,
@@ -431,52 +339,39 @@
 \end{frame}
 
 \begin{frame}{Graph Attention Networks (GAT)}
-  \T{For a node $i$ with neighbors $\mathcal N_i$ and a shared linear map $W$, the attention
-  weights each message by a learned relevance:}%
-  {Per un nodo $i$ con vicini $\mathcal N_i$ e una mappa lineare condivisa $W$, l'attenzione
-  pesa ogni messaggio con una rilevanza appresa:}
+  For a node $i$ with neighbors $\mathcal N_i$ and a shared linear map $W$, the attention
+  weights each message by a learned relevance:
   \begin{align*}
     \text{score:}\quad & \omega_{ij}=\text{LeakyReLU}\big(\mathbf w^{\!\top}[\,W v_i \,\|\, W v_j\,]\big)\\
-    \text{\T{normalize:}{normalizzazione:}}\quad & \alpha_{ij}=\frac{\exp \omega_{ij}}{\sum_{j'\in\mathcal N_i}\exp \omega_{ij'}}\\
-    \text{\T{aggregate:}{aggregazione:}}\quad & v_i^{+}=\textstyle\sum_{j\in\mathcal N_i}\alpha_{ij}\,W v_j
+    \text{normalize:}\quad & \alpha_{ij}=\frac{\exp \omega_{ij}}{\sum_{j'\in\mathcal N_i}\exp \omega_{ij'}}\\
+    \text{aggregate:}\quad & v_i^{+}=\textstyle\sum_{j\in\mathcal N_i}\alpha_{ij}\,W v_j
   \end{align*}
   \begin{itemize}
-    \item \T{multi-head: $K$ independent attentions, concatenated or averaged;}%
-          {multi-head: $K$ attenzioni indipendenti, concatenate o mediate;}
-    \item \T{edge-featured: the score also reads the embedding of the edge, which carries
-          the polarity of the literal.}%
-          {con le feature degli archi: il punteggio legge anche l'embedding dell'arco, che
-          porta la polarit\`a del letterale.}
+    \item multi-head: $K$ independent attentions, concatenated or averaged;
+    \item edge-featured: the score also reads the embedding of the edge, which carries
+          the polarity of the literal.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{\T{GAT-Q-SAT and the two controls}{GAT-Q-SAT e i due controlli}}
+\begin{frame}{GAT-Q-SAT and the two controls}
   \begin{columns}[c]
     \begin{column}{0.46\textwidth}
       \footnotesize
-      \T{GAT-Q-SAT adds two edge-featured attention layers (3 heads, then 1) between the node
+      GAT-Q-SAT adds two edge-featured attention layers (3 heads, then 1) between the node
       and the global update of the core block, and keeps the sum: 113256 parameters, about
       60\% more. A gain may then be due to the attention or to the capacity, and two controls
-      separate them:}%
-      {GAT-Q-SAT aggiunge due strati di attenzione con le feature degli archi (3 teste, poi 1)
-      fra l'aggiornamento dei nodi e quello globale del blocco centrale, e tiene la somma:
-      113256 parametri, circa il 60\% in pi\`u. Un guadagno pu\`o allora venire dall'attenzione
-      o dalla capacit\`a, e due controlli li separano:}
+      separate them:
       \begin{itemize}
-        \item \T{Graph-Q-SAT wide (104 hidden units, 113504 parameters, no attention);}%
-              {Graph-Q-SAT wide (104 unit\`a nascoste, 113504 parametri, niente attenzione);}
-        \item \T{attention aggregation (the sum replaced by an attention-weighted mean, 71627
-              parameters).}%
-              {attention aggregation (la somma sostituita da una media pesata
-              dall'attenzione, 71627 parametri).}
+        \item Graph-Q-SAT wide (104 hidden units, 113504 parameters, no attention);
+        \item attention aggregation (the sum replaced by an attention-weighted mean, 71627
+              parameters).
       \end{itemize}
     \end{column}
     \begin{column}{0.54\textwidth}
       \centering
       \includegraphics[width=\textwidth]{gatqsat_epd.png}\\
-      {\scriptsize \T{the core block with a non-local block, a GAT with edge attention
-      $\alpha^e$ and messages $\beta^e$.}{il blocco centrale con un blocco non locale, una GAT
-      con attenzione sugli archi $\alpha^e$ e messaggi $\beta^e$.}}
+      {\scriptsize the core block with a non-local block, a GAT with edge attention
+      $\alpha^e$ and messages $\beta^e$.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -484,210 +379,156 @@
 % ================================================================ ALPHAZEROSAT
 \sectiondivider{AlphaZeroSAT}{%
   \begin{itemize}
-    \item \T{Search-based reinforcement learning for branching}{Reinforcement learning con ricerca per il branching}
-    \item Background \begin{itemize}\item Monte Carlo Tree Search (MCTS)\item \T{AlphaZero self-play}{Il self-play di AlphaZero}\end{itemize}
-    \item \T{Model: a convolutional policy and value network}{Modello: una rete convoluzionale di politica e valore}
-    \item \T{Results}{Risultati}
-  \end{itemize}}{(ISPR + RL -- \T{survey with coding}{survey con codice})\\[2mm]
+    \item Search-based reinforcement learning for branching
+    \item Background \begin{itemize}\item Monte Carlo Tree Search (MCTS)\item AlphaZero self-play\end{itemize}
+    \item Model: a convolutional policy and value network
+    \item Results
+  \end{itemize}}{(ISPR + RL -- survey with coding)\\[2mm]
   \href{https://arxiv.org/abs/1802.05340}{Wang \& Rompf, \emph{From Gameplay to Symbolic
   Reasoning: Learning SAT Solver Heuristics in the Style of Alpha(Go) Zero}}.}
 
 \begin{frame}{Monte Carlo Tree Search (MCTS)}
-  \T{Solving is treated as a game: a node is a partial assignment, a move a branching
-  literal. From the root, four steps are repeated:}%
-  {La risoluzione \`e trattata come un gioco: un nodo \`e un assegnamento parziale, una mossa un
-  letterale di branching. Dalla radice si ripetono quattro passi:}
+  Solving is treated as a game: a node is a partial assignment, a move a branching
+  literal. From the root, four steps are repeated:
   \begin{enumerate}
-    \item \T{select the child that maximizes the PUCT score}{selezione del figlio che massimizza il punteggio PUCT}
+    \item select the child that maximizes the PUCT score
       \[
         a_t=\arg\max_a\Big(Q(s,a)+\underbrace{c_{\text{puct}}\,P(s,a)\tfrac{\sqrt{\sum_b N(s,b)}}{1+N(s,a)}}_{U(s,a)}\Big);
       \]
-    \item \T{expand a leaf and evaluate it with the network $(P,v)=f_\theta(s)$;}%
-          {espansione di una foglia e sua valutazione con la rete $(P,v)=f_\theta(s)$;}
-    \item \T{bootstrap from the value $v$;}{bootstrap dal valore $v$;}
-    \item \T{back up:}{propagazione all'indietro:} $N\!\mathrel{+}\!=\!1$, $W\!\mathrel{+}\!=\!v$, $Q=W/N$.
+    \item expand a leaf and evaluate it with the network $(P,v)=f_\theta(s)$;
+    \item bootstrap from the value $v$;
+    \item back up: $N\!\mathrel{+}\!=\!1$, $W\!\mathrel{+}\!=\!v$, $Q=W/N$.
   \end{enumerate}
-  \T{The visit counts give an improved policy,}{I conteggi delle visite danno una politica
-  migliore,} $\pi(a\mid s)\propto N(s,a)^{1/\tau}$.
+  The visit counts give an improved policy, $\pi(a\mid s)\propto N(s,a)^{1/\tau}$.
 \end{frame}
 
-\begin{frame}{\T{AlphaZero: self-play policy iteration}{AlphaZero: policy iteration con self-play}}
-  \T{A single network $(p,v)=f_\theta(s)$ gives a policy $p$ over the moves and a value
-  $v\in[-1,1]$ (how likely the search is to succeed from $s$).}%
-  {Una sola rete $(p,v)=f_\theta(s)$ d\`a una politica $p$ sulle mosse e un valore
-  $v\in[-1,1]$ (quanto \`e probabile che la ricerca riesca da $s$).}
+\begin{frame}{AlphaZero: self-play policy iteration}
+  A single network $(p,v)=f_\theta(s)$ gives a policy $p$ over the moves and a value
+  $v\in[-1,1]$ (how likely the search is to succeed from $s$).
   \begin{itemize}
-    \item \T{Self-play: MCTS, guided by $f_\theta$, gives a stronger policy $\pi$, played to
-          the end to obtain an outcome $z$.}%
-          {Self-play: MCTS, guidata da $f_\theta$, d\`a una politica pi\`u forte $\pi$, giocata
-          fino alla fine per ottenere un esito $z$.}
-    \item \T{Learning: $v$ is regressed on $z$ and $p$ on $\pi$; MCTS improves the policy and
-          the network evaluates it:}%
-          {Apprendimento: $v$ \`e regredito su $z$ e $p$ su $\pi$; MCTS migliora la politica e la
-          rete la valuta:}
+    \item Self-play: MCTS, guided by $f_\theta$, gives a stronger policy $\pi$, played to
+          the end to obtain an outcome $z$.
+    \item Learning: $v$ is regressed on $z$ and $p$ on $\pi$; MCTS improves the policy and
+          the network evaluates it:
       \[
-        \ell=\underbrace{(z-v)^2}_{\T{value}{valore}}\;\underbrace{-\,\pi^{\!\top}\!\log p}_{\T{policy (cross-entropy)}{politica (cross-entropy)}}\;+\;\underbrace{c\lVert\theta\rVert^2}_{\T{regularization}{regolarizzazione}} .
+        \ell=\underbrace{(z-v)^2}_{value}\;\underbrace{-\,\pi^{\!\top}\!\log p}_{policy (cross-entropy)}\;+\;\underbrace{c\lVert\theta\rVert^2}_{regularization} .
       \]
-    \item \T{No human data and no hand-made heuristic: the heuristic is learned from
-          self-play alone.}%
-          {Niente dati umani e nessuna euristica scritta a mano: l'euristica si impara dal solo
-          self-play.}
+    \item No human data and no hand-made heuristic: the heuristic is learned from
+          self-play alone.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{\T{AlphaZeroSAT: the model}{AlphaZeroSAT: il modello}}
+\begin{frame}{AlphaZeroSAT: the model}
   \begin{columns}[t]
     \begin{column}{0.56\textwidth}
       \footnotesize
-      \T{State: the CNF as a fixed-size clauses $\times$ variables matrix (entries in
-      $\{+1,0,-1\}$ by polarity, as image channels).}%
-      {Stato: la CNF come matrice clausole $\times$ variabili di dimensione fissa (valori in
-      $\{+1,0,-1\}$ secondo la polarit\`a, come canali di un'immagine).}\\[1mm]
-      \T{Network: a convolutional trunk ($32@8{\times}8$, $64@4{\times}4$, $64@3{\times}3$),
-      then two heads:}{Rete: un tronco convoluzionale ($32@8{\times}8$, $64@4{\times}4$,
-      $64@3{\times}3$), poi due teste:}
+      State: the CNF as a fixed-size clauses $\times$ variables matrix (entries in
+      $\{+1,0,-1\}$ by polarity, as image channels).\\[1mm]
+      Network: a convolutional trunk ($32@8{\times}8$, $64@4{\times}4$, $64@3{\times}3$),
+      then two heads:
       \begin{align*}
-        \T{policy}{politica}\ p &= \text{softmax}\big(\text{logits} + (\text{mask}-1)\!\cdot\!\infty\big)\in\Delta^{2n}\\
-        \T{value}{valore}\ v &= \tanh(\cdot)\in[-1,1]
+        policy\ p &= \text{softmax}\big(\text{logits} + (\text{mask}-1)\!\cdot\!\infty\big)\in\Delta^{2n}\\
+        value\ v &= \tanh(\cdot)\in[-1,1]
       \end{align*}
-      \T{the literals of the variables absent from the remaining clauses are masked.}%
-      {i letterali delle variabili assenti dalle clausole rimaste sono mascherati.}\\[1mm]
-      \T{Model1/2/3 differ in the heads (fully connected or convolutional), as in the
-      original design.}{Model1/2/3 differiscono nelle teste (completamente connesse o
-      convoluzionali), come nel progetto originale.}
+      the literals of the variables absent from the remaining clauses are masked.\\[1mm]
+      Model1/2/3 differ in the heads (fully connected or convolutional), as in the
+      original design.
     \end{column}
     \begin{column}{0.44\textwidth}
       \footnotesize
-      \T{Environment: MiniSat extended into an MCTS game that supports hypothetical
-      simulations.}{Ambiente: MiniSat esteso in un gioco per MCTS che supporta simulazioni
-      ipotetiche.}\\[2mm]
-      \T{Measure: the mean number of branching decisions to solve (lower is better), as in
-      the original paper.}{Misura: il numero medio di decisioni di branching per risolvere
-      (meno \`e meglio), come nell'articolo originale.}\\[1mm]
-      \T{Result (\texttt{uf20-91}, 25 cycles of self-play): $6.70$ mean decisions on 64 test
+      Environment: MiniSat extended into an MCTS game that supports hypothetical
+      simulations.\\[2mm]
+      Measure: the mean number of branching decisions to solve (lower is better), as in
+      the original paper.\\[1mm]
+      Result (\texttt{uf20-91}, 25 cycles of self-play): $6.70$ mean decisions on 64 test
       problems; the evaluation after each cycle, on 16 problems, ranges from $3.4$ to $9.4$,
-      too noisy to show a trend.}{Risultato (\texttt{uf20-91}, 25 cicli di self-play): $6.70$
-      decisioni in media su 64 problemi di test; la valutazione dopo ogni ciclo, su 16
-      problemi, va da $3.4$ a $9.4$, troppo rumorosa per mostrare una tendenza.}\\[1mm]
-      \T{Each decision is an MCTS search, much slower than a decision of VSIDS.}%
-      {Ogni decisione \`e una ricerca MCTS, molto pi\`u lenta di una decisione di VSIDS.}\\[2mm]
-      \T{Limitation: with a fixed-size matrix the network cannot be applied to other sizes,
-      which is the motivation of the graph methods.}{Limite: con una matrice di dimensione
-      fissa la rete non si applica ad altre dimensioni, ed \`e la ragione dei metodi su grafo.}
+      too noisy to show a trend.\\[1mm]
+      Each decision is an MCTS search, much slower than a decision of VSIDS.\\[2mm]
+      Limitation: with a fixed-size matrix the network cannot be applied to other sizes,
+      which is the motivation of the graph methods.
     \end{column}
   \end{columns}
 \end{frame}
 
 % ================================================================ IMPLEMENTATION
-\sectiondivider{\T{Implementation\\[2.5mm]{\Large\&}\\[2.5mm]Results}{Implementazione\\[2.5mm]{\Large\&}\\[2.5mm]Risultati}}{%
+\sectiondivider{Implementation\\[2.5mm]{\Large\&}\\[2.5mm]Results}{%
   \begin{itemize}
-    \item \T{The port}{Il port}
-    \item \T{Restricted heuristics}{Euristiche ristrette}
-    \item \T{A test of the port}{Una prova del port}
-    \item \T{Where attention helps}{Dove l'attenzione aiuta}
-  \end{itemize}}{(\T{the coding project}{il progetto di codice})}
+    \item The port
+    \item Restricted heuristics
+    \item A test of the port
+    \item Where attention helps
+  \end{itemize}}{(the coding project)}
 
-\begin{frame}{\T{The port: one current PyTorch stack}{Il port: un unico stack PyTorch attuale}}
+\begin{frame}{The port: one current PyTorch stack}
   \begin{itemize}
-    \item \T{Graph-Q-SAT was written for PyTorch~1.1 with pinned compiled extensions
+    \item Graph-Q-SAT was written for PyTorch~1.1 and the compiled extensions of 2020
           (\texttt{torch-scatter}, \texttt{torch-sparse}); AlphaZeroSAT for TensorFlow~1.x,
-          with GSL in its C++ environment. Neither can be installed today.}%
-          {Graph-Q-SAT era scritto per PyTorch~1.1 con estensioni compilate a versione fissa
-          (\texttt{torch-scatter}, \texttt{torch-sparse}); AlphaZeroSAT per TensorFlow~1.x,
-          con GSL nel suo ambiente C++. Nessuno dei due si installa pi\`u.}
-    \item \T{Graph-Q-SAT: the aggregations from \texttt{torch\_geometric.utils.scatter}, the
+          with GSL in its C++ environment. Neither can be installed today.
+    \item Graph-Q-SAT: the aggregations from \texttt{torch\_geometric.utils.scatter}, the
           environment built without \texttt{gym.make}, the wrapper of MiniSat rebuilt against
-          \texttt{numpy}~2, the checkpoints of 2021 loaded with the current \texttt{GATConv}.}%
-          {Graph-Q-SAT: le aggregazioni da \texttt{torch\_geometric.utils.scatter}, l'ambiente
-          costruito senza \texttt{gym.make}, il wrapper di MiniSat ricompilato su
-          \texttt{numpy}~2, i checkpoint del 2021 caricati con il \texttt{GATConv} attuale.}
-    \item \T{AlphaZeroSAT: the network and the AlphaZero loss rewritten in PyTorch, GSL removed
-          (the Dirichlet noise from C++11 \texttt{<random>}); it trains end to end on a GPU.}%
-          {AlphaZeroSAT: la rete e la loss di AlphaZero riscritte in PyTorch, GSL tolta (il
-          rumore di Dirichlet da \texttt{<random>} del C++11); si addestra da capo a fondo su
-          GPU.}
-    \item \T{Both run on Colab with the checkpoints on Drive; the instances of Graph-Q-SAT live
-          in its repository, those of AlphaZeroSAT in \texttt{data/}.}%
-          {Entrambi girano su Colab con i checkpoint su Drive; le istanze di Graph-Q-SAT stanno
-          nel suo repository, quelle di AlphaZeroSAT in \texttt{data/}.}
+          \texttt{numpy}~2, the checkpoints of 2021 loaded with the current \texttt{GATConv}.
+    \item AlphaZeroSAT: the network and the AlphaZero loss rewritten in PyTorch, GSL removed
+          (the Dirichlet noise from C++11 \texttt{<random>}); it trains end to end on a GPU.
+    \item Both run on Colab with the checkpoints on Drive; the instances of Graph-Q-SAT live
+          in its repository, those of AlphaZeroSAT in \texttt{data/}.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{\T{Restricted heuristics: fewer forward passes}{Euristiche ristrette: meno forward pass}}
-  \T{Graph-Q-SAT reduces the iterations, but a forward pass of the network at each decision
+\begin{frame}{Restricted heuristics: fewer forward passes}
+  Graph-Q-SAT reduces the iterations, but a forward pass of the network at each decision
   costs more than VSIDS. Three ways of querying the network less (Shirokikh et al., 2023),
-  at evaluation time:}%
-  {Graph-Q-SAT riduce le iterazioni, ma un forward pass della rete a ogni decisione costa pi\`u
-  di VSIDS. Tre modi di interrogare meno la rete (Shirokikh et al., 2023), in valutazione:}
+  at evaluation time:
   \begin{itemize}
-    \item \T{early release (\texttt{--release\_after T}): the model takes the first $T$
-          decisions, VSIDS the others;}%
-          {rilascio anticipato (\texttt{--release\_after T}): il modello prende le prime $T$
-          decisioni, VSIDS le altre;}
-    \item \T{action pool (\texttt{--action\_pool\_size L}): one forward pass gives the $L$
-          best actions, executed in order;}%
-          {pool di azioni (\texttt{--action\_pool\_size L}): un forward pass d\`a le $L$ azioni
-          migliori, eseguite in ordine;}
-    \item \T{warm start (\texttt{--warmstart\_release}): the $Q$-values of the root
-          initialize the activities of VSIDS,}%
-          {warm start (\texttt{--warmstart\_release}): i $Q$-value della radice
-          inizializzano le attivit\`a di VSIDS,}
-          $\text{activity}(x)=-1/\max\big(Q(x,\text{T}),Q(x,\text{F})\big)$,
-          \T{which then runs unaided.}{che poi lavora da sola.}
+    \item early release (\texttt{--release\_after D}): the model takes the first $D$
+          decisions, VSIDS the others;
+    \item action pool (\texttt{--action\_pool\_size L}): one forward pass gives the $L$
+          best actions, executed in order;
+    \item warm start (\texttt{--warmstart\_release}): the $Q$-values of the root
+          initialize the activities of VSIDS,
+          which then runs unaided.
   \end{itemize}
-  \T{On the instances of this project the search is too short for the saving to show, and
-  they are not measured.}{Sulle istanze di questo progetto la ricerca \`e troppo breve perch\'e
-  il risparmio si veda, e non sono misurate.}
+  On the instances of this project the search is too short for the saving to show, and
+  they are not measured.
 \end{frame}
 
-\begin{frame}{\T{A test of the port}{Una prova del port}}
+\begin{frame}{A test of the port}
   \begin{itemize}
-    \item \T{The checkpoints trained in 2021 on the original stack, evaluated again on the new
-          one, and compared with the logs of 2021 instance by instance.}%
-          {I checkpoint addestrati nel 2021 sullo stack originale, rivalutati sul nuovo, e
-          confrontati con i log del 2021 istanza per istanza.}
-    \item \T{In 63 of 86 evaluations the iterations of the model coincide on every instance;
-          in the other 23 the median changes by at most $0.03$:}%
-          {In 63 valutazioni su 86 le iterazioni del modello coincidono su ogni istanza; nelle
-          altre 23 la mediana cambia al pi\`u di $0.03$:}
+    \item The checkpoints trained in 2021 on the original stack, evaluated again on the new
+          one, and compared with the logs of 2021 instance by instance.
+    \item In 102 of 128 evaluations the iterations of the model coincide on every instance;
+          in the other 26 the median changes by at most $0.03$:
   \end{itemize}
   \begin{center}\small
   \begin{tabular}{lcc}
-    \toprule \T{\texttt{flat30-60}, cap 500}{\texttt{flat30-60}, cap 500} & 2021 & 2026 \\\midrule
+    \toprule \texttt{flat30-60}, cap 500 & 2021 & 2026 \\\midrule
     Graph-Q-SAT & 1.833 & 1.833 \\
     GAT-Q-SAT   & 2.000 & 2.000 \\\bottomrule
   \end{tabular}
   \end{center}
   \begin{itemize}
-    \item \T{The training path was checked by retraining the two coloring models from scratch
-          on the new stack.}%
-          {Il training \`e stato verificato riaddestrando da zero i due modelli sul coloring con
-          il nuovo stack.}
+    \item The training path was checked by retraining the two coloring models from scratch
+          on the new stack.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{\T{Results: Graph-Q-SAT and GAT-Q-SAT at matched training set}{Risultati: Graph-Q-SAT e GAT-Q-SAT a parit\`a di training set}}
+\begin{frame}{Results: Graph-Q-SAT and GAT-Q-SAT at matched training set}
   \begin{columns}
     \begin{column}{0.58\textwidth}\centering
       \includegraphics[width=\textwidth]{thesis.png}
     \end{column}
     \begin{column}{0.42\textwidth}\footnotesize
-      \T{Mean MRIR at cap 500; light lilac Graph-Q-SAT, deep violet GAT-Q-SAT.}{MRIR medio al cap 500; lilla chiaro Graph-Q-SAT, viola scuro GAT-Q-SAT.}
+      Mean MRIR at cap 500 over the families; ochre Graph-Q-SAT, violet GAT-Q-SAT.
       \begin{itemize}
-        \item \T{Graph coloring: GAT-Q-SAT ahead, \upd{$2.70$ against $2.08$}.}%
-              {Graph coloring: GAT-Q-SAT avanti, \upd{$2.70$ contro $2.08$}.}
-        \item \T{Trained on random formulas, tested on coloring: Graph-Q-SAT below MiniSat
-              ($0.89$), GAT-Q-SAT above it ($1.44$).}%
-              {Addestrati su formule random, provati sul coloring: Graph-Q-SAT sotto MiniSat
-              ($0.89$), GAT-Q-SAT sopra ($1.44$).}
-        \item \T{Satisfiable random 3-SAT: Graph-Q-SAT ahead ($2.83$ against $1.52$).}%
-              {Random 3-SAT soddisfacibile: Graph-Q-SAT avanti ($2.83$ contro $1.52$).}
+        \item Graph coloring: GAT-Q-SAT ahead, $2.79$ against $2.07$.
+        \item Trained on random formulas, tested on coloring: Graph-Q-SAT below MiniSat
+              ($0.89$), GAT-Q-SAT above it ($1.44$).
+        \item Satisfiable random 3-SAT: Graph-Q-SAT ahead ($2.83$ against $1.52$).
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{\T{Results: the MRIR against the cap on graph coloring}{Risultati: l'MRIR in funzione del cap sul graph coloring}}
+\begin{frame}{Results: the MRIR against the cap on graph coloring}
   \begin{columns}
     \begin{column}{0.5\textwidth}\centering
       \includegraphics[width=\textwidth, height=\goldenpower{-1}\textheight,
@@ -700,113 +541,94 @@
   \end{columns}
   \vspace{1mm}
   \begin{center}\footnotesize
-  \T{One line per family, each in its color (the same in every figure); on the large families the decisions of
-  Graph-Q-SAT after the first few tens make the search longer.}{Una linea per famiglia, ognuna nel suo colore (lo stesso in ogni figura); sulle famiglie grandi le decisioni di Graph-Q-SAT dopo le prime decine
-  allungano la ricerca.}
+  One line per family, each in its color (the same in every figure); on the large families the decisions of
+  Graph-Q-SAT after the first few tens make the search longer.
   \end{center}
 \end{frame}
 
-\begin{frame}{\T{Results: the gap grows with the size}{Risultati: il divario cresce con la dimensione}}
+\begin{frame}{Results: the gap tends to grow with the size}
   \begin{columns}
     \begin{column}{0.52\textwidth}\centering
       \includegraphics[width=\textwidth]{generalization.png}\\[-1mm]
-      {\scriptsize \T{Trained on random formulas: MRIR against the size (cap 500).}%
-      {Addestrati su formule random: MRIR in funzione della dimensione (cap 500).}}
+      {\scriptsize Trained on random formulas: MRIR against the size (cap 500).}
     \end{column}
     \begin{column}{0.48\textwidth}\small
-      \T{Trained and tested on graph coloring, MRIR at cap 500:}%
-      {Addestrati e provati sul graph coloring, MRIR al cap 500:}
+      Trained and tested on graph coloring, mean MRIR of five seeds at cap 500:
       \begin{center}
       \begin{tabular}{lccr}
-        \toprule \T{family}{famiglia} & Graph & GAT & $\Delta$ \\\midrule
-        \texttt{flat30-60}   & \upd{1.83} & \upd{2.00} & \upd{$+0.17$} \\
-        \texttt{flat125-301} & \upd{2.43} & \upd{3.09} & \upd{$+0.66$} \\
-        \texttt{flat150-360} & \upd{1.74} & \upd{3.40} & \upd{$+1.66$} \\
-        \texttt{flat200-479} & \upd{1.05} & \upd{2.64} & \upd{$+1.59$} \\\bottomrule
+        \toprule family & Graph & GAT & $\Delta$ \\\midrule
+        \texttt{flat30-60}   & 1.93 & 1.93 & $-0.01$ \\
+        \texttt{flat125-301} & 2.42 & 3.49 & $+1.08$ \\
+        \texttt{flat150-360} & 2.04 & 3.50 & $+1.47$ \\
+        \texttt{flat200-479} & 1.31 & 2.45 & $+1.14$ \\\bottomrule
       \end{tabular}
       \end{center}
-      \T{Graph-Q-SAT degrades on the large instances while GAT-Q-SAT degrades much less.}%
-      {Graph-Q-SAT peggiora sulle istanze grandi, GAT-Q-SAT molto meno.}
+      Graph-Q-SAT degrades on the large instances while GAT-Q-SAT degrades much less.
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{\T{Results: cross-domain transfer, with no retraining}{Risultati: transfer fra domini, senza riaddestramento}}
+\begin{frame}{Results: cross-domain transfer, with no retraining}
   \centering
   \includegraphics[width=\textwidth, height=\goldenpower{-1.5}\textheight,
     keepaspectratio]{transfer.png}\\[1mm]
   \begin{columns}
     \begin{column}{0.96\textwidth}\footnotesize
-      \T{The coloring-trained models with no retraining, cap 200, MRIR against the stronger
-      MiniSat.}{I modelli addestrati sul coloring senza riaddestramento, cap 200, MRIR contro il
-      MiniSat pi\`u forte.}
-      \upd{\T{On the eleven informative families GAT-Q-SAT is above MiniSat on eight and
-      Graph-Q-SAT on six, and GAT-Q-SAT is the better of the two on eight; the seeds,
-      however, overlap on all the families but \texttt{jnh}.}%
-      {Sulle undici famiglie informative GAT-Q-SAT \`e sopra MiniSat su otto e Graph-Q-SAT
-      su sei, e GAT-Q-SAT \`e il migliore dei due su otto; i semi per\`o si sovrappongono su
-      tutte le famiglie tranne \texttt{jnh}.}}
+      The coloring-trained models with no retraining, cap 200, MRIR against the stronger
+      MiniSat.
+      On the eleven informative families GAT-Q-SAT is above MiniSat on eight and
+      Graph-Q-SAT on six, and GAT-Q-SAT is the better of the two on eight; the seeds of
+      the two models, however, overlap on all the families.
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{\T{Results: fewer iterations, and the running time}{Risultati: meno iterazioni, e il tempo}}
+\begin{frame}{Results: fewer iterations, and the running time}
   \begin{center}\small
   \begin{tabular}{lcc@{\qquad}cc@{\qquad}cc}
     \toprule
      & \multicolumn{2}{c}{cap $50$} & \multicolumn{2}{c}{cap $500$} & \multicolumn{2}{c}{cap $1000$} \\
      & sec & MRIR & sec & MRIR & sec & MRIR \\
     \midrule
-    Graph-Q-SAT & \upd{2.55} & \upd{1.59} & \upd{26.51} & \upd{1.05} & \upd{57.67} & \upd{0.77} \\
-    GAT-Q-SAT   & \upd{3.52} & \upd{2.43} & \upd{12.20} & \upd{2.64} & \upd{12.19} & \upd{2.64} \\
+    Graph-Q-SAT & 2.44 & 1.61 & 21.61 & 1.31 & 29.84 & 1.17 \\
+    GAT-Q-SAT   & 3.74 & 2.26 & 15.31 & 2.45 & 15.01 & 2.44 \\
     \bottomrule
   \end{tabular}\\[1mm]
-  {\scriptsize \T{\texttt{flat200-479}, median seconds per instance}{\texttt{flat200-479},
-  secondi per istanza, mediana}}
+  {\scriptsize \texttt{flat200-479}, median seconds per instance and MRIR, mean over the seeds}
   \end{center}
-  \T{Each decision of a model is a forward pass of the network: GAT-Q-SAT costs more per
+  Each decision of a model is a forward pass of the network: GAT-Q-SAT costs more per
   decision, but at larger caps it is the faster of the two, since it terminates in fewer
   decisions. Both take seconds where MiniSat takes a fraction of a second, which is the point
-  of the restricted heuristics.}%
-  {Ogni decisione di un modello \`e un forward pass della rete: GAT-Q-SAT costa di pi\`u per
-  decisione, ma ai cap pi\`u alti \`e il pi\`u veloce dei due, perch\'e termina con meno
-  decisioni. Entrambi impiegano secondi dove MiniSat impiega una frazione di secondo, ed \`e il
-  punto delle euristiche ristrette.}
+  of the restricted heuristics.
 \end{frame}
 
 % ================================================================ Conclusions
-\begin{frame}{\T{Where the field went, and conclusions}{Dove \`e andato il campo, e conclusioni}}
+\begin{frame}{Where the field went, and conclusions}
   \small
   \begin{itemize}
-    \item \T{NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): a graph transformer queried
+    \item NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): a graph transformer queried
           once before the search, whose inference is paid offline; the same direction of
-          attention as GAT-Q-SAT.}%
-          {NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): un graph transformer
-          interrogato una volta prima della ricerca, la cui inferenza si paga offline; la stessa
-          direzione dell'attenzione di GAT-Q-SAT.}
-    \item \T{Graph attention helps on structured problems (graph coloring), with a gap that
-          grows with the size, and also when the model is trained on random formulas; on
-          satisfiable uniform random 3-SAT Graph-Q-SAT is better.}%
-          {L'attenzione su grafo aiuta sui problemi strutturati (graph coloring), con un
-          divario che cresce con la dimensione, e anche quando il modello \`e addestrato su
-          formule random; sul random 3-SAT uniforme soddisfacibile \`e migliore Graph-Q-SAT.}
-    \item \upd{\T{[The controls and the transfer panel, from the note.]}{[I controlli e il
-          pannello di transfer, dalla nota.]}}
-    \item \T{The fixed-size network of AlphaZeroSAT cannot be applied to other sizes, which is
-          the motivation of the graph methods.}%
-          {La rete a dimensione fissa di AlphaZeroSAT non si applica ad altre dimensioni, ed \`e
-          la ragione dei metodi su grafo.}
+          attention as GAT-Q-SAT.
+    \item Graph attention helps on structured problems (graph coloring), with a gap that
+          tends to grow with the size, and also when the model is trained on random formulas; on
+          satisfiable uniform random 3-SAT Graph-Q-SAT is better.
+    \item A Graph-Q-SAT as large as GAT-Q-SAT does not close the gap, attention in place
+          of the sum is below Graph-Q-SAT everywhere, and attention in the pooling does not
+          improve GAT-Q-SAT; on thirteen SATLIB families GAT-Q-SAT transfers somewhat better,
+          but the seeds overlap.
+    \item The fixed-size network of AlphaZeroSAT cannot be applied to other sizes, which is
+          the motivation of the graph methods.
   \end{itemize}
   \vspace{4mm}
-  {\scriptsize \T{Code and slides:}{Codice e slide:}
+  {\scriptsize Code and slides:
   \href{https://github.com/dmeoli/NeuroSAT}{\texttt{github.com/dmeoli/NeuroSAT}};
-  \T{the note on GAT-Q-SAT:}{la nota su GAT-Q-SAT:}
+  the note on GAT-Q-SAT:
   \href{https://github.com/dmeoli/GATQSAT}{\texttt{github.com/dmeoli/GATQSAT}}.}
 \end{frame}
 
 % ================================================================ Thanks
 \begin{frame}[standout]
-  \T{Thank you for your \emph{attention}!}{Grazie per l'\emph{attenzione}!}
+  Thank you for your \emph{attention}!
   \par\vspace{\fib{8}pt}
   {\modularsize{-0.5}\mdseries
    \href{https://github.com/dmeoli/NeuroSAT}{\textcolor{lamalunga-on-primary}{\texttt{github.com/dmeoli/NeuroSAT}}}}
