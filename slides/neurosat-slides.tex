@@ -493,10 +493,10 @@
 
 \begin{frame}{A test of the port}
   \begin{itemize}
-    \item The checkpoints trained in 2021 on the original stack, evaluated again on the new
-          one, and compared with the logs of 2021 instance by instance.
-    \item In 102 of 128 evaluations the iterations of the model coincide on every instance;
-          in the other 26 the median changes by at most $0.03$:
+    \item The checkpoints trained in 2021, evaluated again on the new stack, and compared
+          with the logs of 2021.
+    \item In 102 of 128 evaluations the scores of the instances coincide (as a multiset);
+          in the other 26 the median changes by at most $0.031$:
   \end{itemize}
   \begin{center}\small
   \begin{tabular}{lcc}
@@ -594,7 +594,7 @@
     GAT-Q-SAT   & 3.74 & 2.26 & 15.31 & 2.45 & 15.01 & 2.44 \\
     \bottomrule
   \end{tabular}\\[1mm]
-  {\scriptsize \texttt{flat200-479}, median seconds per instance and MRIR, mean over the seeds}
+  {\scriptsize \texttt{flat200-479}, median seconds per instance (mean over the four seeds run on the GPU) and MRIR (mean over the five)}
   \end{center}
   Each decision of a model is a forward pass of the network: GAT-Q-SAT costs more per
   decision, but at larger caps it is the faster of the two, since it terminates in fewer
