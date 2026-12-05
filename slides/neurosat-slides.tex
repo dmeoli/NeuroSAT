@@ -563,7 +563,7 @@
         \texttt{flat200-479} & 1.31 & 2.45 & $+1.14$ \\\bottomrule
       \end{tabular}
       \end{center}
-      Graph-Q-SAT degrades on the large instances while GAT-Q-SAT degrades much less: the gap tends to grow with the size.
+      Graph-Q-SAT degrades on the large instances while GAT-Q-SAT degrades much less: the gap is large on the larger graphs.
     \end{column}
   \end{columns}
 \end{frame}
@@ -610,7 +610,7 @@
           supervised and queried once before the search, whose inference is paid offline; the same direction of
           attention as GAT-Q-SAT.
     \item Graph attention seems to help on structured problems (flat graph coloring), with a gap that
-          tends to grow with the size, and also when the model is trained on random formulas; on
+          is large on the larger graphs, and also when the model is trained on random formulas; on
           satisfiable uniform random 3-SAT Graph-Q-SAT is better.
     \item A Graph-Q-SAT as large as GAT-Q-SAT does not close the gap, attention in place
           of the sum is below Graph-Q-SAT everywhere, and attention in the pooling does not
