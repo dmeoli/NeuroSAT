@@ -1,6 +1,6 @@
 # NeuroSAT
 
-[![Graph-Q-SAT on Colab](https://img.shields.io/static/v1.svg?logo=google-colab&label=Colab&message=Graph%2FGAT-Q-SAT&color=4b2e83)](https://colab.research.google.com/github/dmeoli/NeuroSAT/blob/master/notebooks/graph_q_sat.ipynb)
+[![Graph-Q-SAT on Colab](https://img.shields.io/static/v1.svg?logo=google-colab&label=Colab&message=Graph%2FGAT-Q-SAT&color=4b2e83)](https://colab.research.google.com/github/dmeoli/GATQSAT/blob/main/notebooks/gatqsat.ipynb)
 [![AlphaZeroSAT on Colab](https://img.shields.io/static/v1.svg?logo=google-colab&label=Colab&message=AlphaZeroSAT&color=7a4fb5)](https://colab.research.google.com/github/dmeoli/NeuroSAT/blob/master/notebooks/alphazero_sat.ipynb)
 [![Python Version](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -14,8 +14,8 @@ Developed for the Pattern Recognition and Reinforcement Learning courses @
 [University of Pisa](https://www.unipi.it/index.php/english), under the
 supervision of prof. [Davide Bacciu](http://pages.di.unipi.it/bacciu/). The
 original implementations (TensorFlow 1.x, GSL, pinned legacy libraries) have been
-ported to a single self-contained PyTorch stack, and the published results are
-reproduced exactly.
+ported to a single self-contained PyTorch stack, and the port of Graph-Q-SAT is
+tested against its released checkpoints.
 
 ## Approaches
 
@@ -25,51 +25,30 @@ reproduced exactly.
 | **Graph-Q-SAT** | DQN + Graph Neural Network ([GNN](https://arxiv.org/abs/1806.01261)) [[2]](#ref-2) | PyTorch + PyG | [`GATQSAT/`](GATQSAT) |
 | **GAT-Q-SAT** | Graph-Q-SAT + [Graph Attention](https://arxiv.org/abs/1710.10903) (this project) | PyTorch + PyG | [`GATQSAT/`](GATQSAT) |
 
-**Findings:**
-- **GAT-Q-SAT** (graph attention) does better than plain Graph-Q-SAT on structured
-  problems (graph colouring), both in distribution and under transfer, with an
-  advantage that grows with the size of the instances; it also transfers better to
-  unseen domains (it stays ≥ MiniSat on 3/4 cross-domain families, against 1/4 for
-  Graph-Q-SAT). On uniform-random 3-SAT plain Graph-Q-SAT is the stronger of the two.
-- **Iterations against wall-clock:** fewer CDCL iterations (MRIR > 1) need not be
-  less time, since each decision is a GNN forward pass and attention makes it
-  costlier; the agents take ~1–7 s per problem against MiniSat's milliseconds, which
-  is the point the restricted heuristics attack.
-- **AlphaZeroSAT** learns a heuristic from self-play (~5.4 mean decisions), but each
-  MCTS decision costs ~160 ms, hence ~0.9 s per problem (the same caveat), and the
-  fixed-size CNN cannot generalise across sizes.
+**Results.** Those of Graph-Q-SAT and GAT-Q-SAT are in the note in
+[`GATQSAT/report/`](https://github.com/dmeoli/GATQSAT/tree/main/report), those of
+AlphaZeroSAT in the README of [AlphaZeroSAT](https://github.com/dmeoli/AlphaZeroSAT); the slides
+(`slides/`) take the frames on Graph-Q-SAT and GAT-Q-SAT from the talk on the note
+(`GATQSAT/slides/frames/`). The figures below are those of the note, read from
+GATQSAT, so that they follow it whenever its figures are regenerated.
 
 | Graph-Q-SAT | GAT-Q-SAT |
 |:-:|:-:|
-| <img src="./img/graphqsat.png" width="420"> | <img src="./img/gatqsat.png" width="420"> |
+| <img src="https://raw.githubusercontent.com/dmeoli/GATQSAT/main/report/img/graphqsat.png" width="420"> | <img src="https://raw.githubusercontent.com/dmeoli/GATQSAT/main/report/img/gatqsat.png" width="420"> |
 
 ## Repository layout
 
 ```
 neuroSAT/
-├── AlphaZeroSAT/       # Alpha(Go)Zero + MCTS (PyTorch), submodule (pure engine)
-│   ├── models_torch.py        # CNN policy/value nets (Model1/2/3)
-│   ├── alphazero_torch.py     # AZTrainer (AlphaZero loss + Adam)
-│   ├── train_torch.py         # self-play + supervised training driver
-│   ├── eval_torch.py          # branching-decisions evaluator (paper metric)
-│   ├── mct.py, sl_buffer_d.py # MCTS glue + replay buffer
-│   └── MCTSminisat/           # MCTS-aware MiniSat env (GSL-free, build_so.sh)
-├── GATQSAT/            # Graph-Q-SAT / GAT-Q-SAT (DQN + GNN), submodule (pure engine)
-│   ├── gqsat/                 # models, learners, agents, buffer, utils
-│   ├── minisat/               # patched MiniSat + gym env (submodule)
-│   ├── dqn.py, evaluate.py    # training / evaluation
-│   ├── aggregate_results.py   # runs/*.tsv -> results/*.md + summary.csv
-│   ├── make_plots.py          # runs/*.tsv -> img/*.png
-│   └── runs/                  # trained checkpoints + evaluation logs (.tsv)
-├── notebooks/          # graph_q_sat.ipynb, alphazero_sat.ipynb (end-to-end Colab pipelines)
-├── data/               # SAT datasets, DIMACS .cnf
-│   ├── uniform-random-3-sat/, graph-coloring/, satlib/, aim/, planning/
-│   │                          # links to GATQSAT/data, where the instances of GATQSAT live
-│   └── uf20-91/               # AlphaZeroSAT train/test splits
-├── img/                # result plots (regenerated by make_plots.py)
+├── AlphaZeroSAT/       # Alpha(Go)Zero + MCTS (PyTorch), submodule, see its README
+├── GATQSAT/            # Graph-Q-SAT and GAT-Q-SAT (DQN + GNN), the note, its talk
+│                       # and its notebook, submodule, see its README
+├── notebooks/          # alphazero_sat.ipynb (the notebook of GATQSAT is in GATQSAT)
+├── data/               # links to GATQSAT/data, the small-world coloring families of
+│                       # SATLIB, and uf20-91 (the splits of AlphaZeroSAT)
 ├── papers/             # reference PDFs (see papers/README.md)
-├── slides/             # LaTeX Beamer slides   (cd slides && latexmk neurosat-slides.tex)
-└── requirements.txt
+├── slides/             # the slides of the project (cd slides && latexmk neurosat-slides.tex)
+└── requirements.txt    # those of GATQSAT
 ```
 
 ## Getting the code
@@ -78,55 +57,16 @@ neuroSAT/
 git clone --recurse-submodules https://github.com/dmeoli/NeuroSAT.git
 ```
 
-## Environment
-
-The PyTorch models run on a current stack: the latest `torch` and
-`torch-geometric` (no `torch-scatter`/`torch-sparse`), `numpy>=2`, `gymnasium`.
-
-```sh
-python3 -m venv .venv            # or: pip install virtualenv && python3 -m virtualenv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Both projects use a native MiniSat gym extension built with `g++`/`zlib`
-(no GSL); build it for your Python + NumPy:
-
-```sh
-# Graph-Q-SAT
-cd GATQSAT/minisat && make python-wrap \
-    PYTHON=python$(python -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor}")') \
-    NUMPY_INC="$(python -c 'import numpy; print(numpy.get_include())')" && cd ../..
-
-# AlphaZeroSAT
-cd AlphaZeroSAT && PYTHON=python3 bash MCTSminisat/build_so.sh && cd ..
-```
-
 ## Usage
 
-```sh
-# split a dataset of GATQSAT into train/val/test
-cd GATQSAT && bash train_val_test_split.sh {uniform-random-3-sat | graph-coloring}
-
-# reproduce a Graph-Q-SAT / GAT-Q-SAT evaluation (add --no-cuda on CPU)
-cd GATQSAT && python evaluate.py --env-name sat-v0 --core-steps -1 --eps-final 0.0 \
-    --no_restarts --no-cuda --test_time_max_decisions_allowed 500 \
-    --eval-problems-paths data/graph-coloring/flat30-60 \
-    --model-dir runs/Dec08_08-39-57_e63e47f25457 --model-checkpoint model_50000.chkp
-
-# regenerate result tables + plots from the logs
-cd GATQSAT && python aggregate_results.py && python make_plots.py
-
-# train AlphaZeroSAT (GPU auto-detected; data from the shared ../data hub) + per-cycle eval
-cd AlphaZeroSAT && python train_torch.py --train_path ../data/uf20-91/train_v0 \
-    --eval_path ../data/uf20-91/test_v0 --device auto
-```
-
-Each model has a self-contained, end-to-end Colab pipeline (setup → data →
-training → evaluation → results):
-[`notebooks/graph_q_sat.ipynb`](notebooks/graph_q_sat.ipynb) for the graph models
-and [`notebooks/alphazero_sat.ipynb`](notebooks/alphazero_sat.ipynb) for
-AlphaZeroSAT. The evaluation tables live in [`GATQSAT/results/`](GATQSAT/results).
+The training, the evaluation and the figures of Graph-Q-SAT and GAT-Q-SAT are
+described, with the installation and the build of MiniSat, in the README of
+[GATQSAT](https://github.com/dmeoli/GATQSAT), and run end to end on Colab by its
+notebook
+([`GATQSAT/notebooks/gatqsat.ipynb`](https://colab.research.google.com/github/dmeoli/GATQSAT/blob/main/notebooks/gatqsat.ipynb));
+those of AlphaZeroSAT in the README of
+[AlphaZeroSAT](https://github.com/dmeoli/AlphaZeroSAT), and on Colab by
+[`notebooks/alphazero_sat.ipynb`](notebooks/alphazero_sat.ipynb).
 
 ## License
 
@@ -143,4 +83,4 @@ Branching Heuristic for a SAT Solver?*](https://arxiv.org/abs/1909.11830).
 See [`papers/`](papers) for the full reference list (NeuroSAT, NeuroCore,
 NeuroBack, …). This repository is the course project, and compares the two
 approaches; the scientific note on the attention model alone lives with its
-code, in [`GATQSAT/report/gatqsat.tex`](GATQSAT/report).
+code, in [`GATQSAT/report/`](https://github.com/dmeoli/GATQSAT/tree/main/report).

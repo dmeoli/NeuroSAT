@@ -90,23 +90,12 @@
 \lamalungatitles{plain}
 
 % ==================================================================== problem
-\begin{frame}{The SAT problem}
-  \begin{itemize}
-    \item SAT: given a Boolean formula in conjunctive normal form
-          $\varphi=\bigwedge_j \big(\bigvee_{\ell \in C_j} \ell\big)$,
-          is there an assignment of the variables that satisfies all its clauses? It
-          was the first problem proven NP-complete, and it is the engine of verification,
-          planning and synthesis.
-    \item Modern solvers are CDCL: they \emph{decide} a variable, \emph{propagate}, and on
-          a \emph{conflict} learn a clause and backjump.
-    \item The branching heuristic (which variable to decide next, usually VSIDS) drives
-          the performance, but its activity counters carry little information at the start
-          of the search.
-    \item This project: learn the branching heuristic with two neuro-symbolic methods,
-          port both to a current PyTorch stack, check the port against the released
-          checkpoints, and measure where graph attention helps.
-  \end{itemize}
-\end{frame}
+
+% the frames on Graph-Q-SAT and GAT-Q-SAT are those of the talk on the note,
+% in GATQSAT/slides/frames, input here so that the two decks never diverge
+
+% ==================================================================== problem
+\input{../GATQSAT/slides/frames/problem}
 
 % ==================================================================== roadmap
 \begin{frame}{Roadmap}
@@ -126,25 +115,29 @@
         \item ported Graph-Q-SAT from PyTorch~1.1 and AlphaZeroSAT from TensorFlow~1.x
               and GSL to one current PyTorch / PyTorch Geometric stack;
         \item GAT-Q-SAT, which adds graph attention to Graph-Q-SAT, compared with it at
-              matched training set and with two controls;
-        \item the restricted heuristics of Shirokikh et al.
+              matched training set and with three controls (capacity, depth, attention in place
+              of the sum).
       \end{itemize}
     \end{column}
   \end{columns}
   \vfill
   {\footnotesize\color{gray} Plan: learning on the graph of a formula $\to$ Graph-Q-SAT and
-  GAT-Q-SAT $\to$ AlphaZeroSAT $\to$ implementation $\to$ results.}
+  GAT-Q-SAT $\to$ AlphaZeroSAT $\to$ port and setup $\to$ results.}
 \end{frame}
 
+
 % ================================================================ BACKGROUND
-\sectiondivider{Background:\\ learning on\\ the graph of a CNF}{%
+\sectiondivider{Background:\\ graph networks\\ and Q-learning}{%
   \begin{itemize}
     \item The CNF as a graph
     \item Message Passing Neural Networks (MPNN)
     \item NeuroSAT, the first graph model for SAT
-  \end{itemize}}{(ISPR -- survey)\\[2mm]
+    \item Deep Q-Learning (DQN)
+    \item Graph Attention Networks (GAT)
+  \end{itemize}}{(ISPR + RL -- survey)\\[2mm]
   \href{https://arxiv.org/abs/1704.01212}{Gilmer et al., \emph{Neural Message Passing for Quantum Chemistry}}.\\
-  \href{https://arxiv.org/abs/1802.03685}{Selsam et al., \emph{Learning a SAT Solver from Single-Bit Supervision}}.}
+  \href{https://arxiv.org/abs/1802.03685}{Selsam et al., \emph{Learning a SAT Solver from Single-Bit Supervision}}.\\
+  \href{https://arxiv.org/abs/1710.10903}{Veli\v{c}kovi\'c et al., \emph{Graph Attention Networks}}.}
 
 \begin{frame}{The CNF as a graph}
   \begin{columns}[t]
@@ -224,35 +217,6 @@
   \end{columns}
 \end{frame}
 
-% ================================================================ GRAPH-Q-SAT
-\sectiondivider{Graph-Q-SAT\\[2.5mm]{\Large\&}\\[2.5mm]GAT-Q-SAT}{%
-  \begin{itemize}
-    \item Reinforcement learning for branching
-    \item Background \begin{itemize}\item Deep Q-Learning (DQN)\item Graph Networks\end{itemize}
-    \item Model: encode--process--decode
-    \item Graph attention (GAT) and two controls
-  \end{itemize}}{(ISPR + RL -- survey with extra coding)\\[2mm]
-  \href{https://arxiv.org/abs/1909.11830}{Kurin et al., \emph{Can Q-Learning with Graph
-  Networks Learn a Generalizable Branching Heuristic for a SAT Solver?}}}
-
-\begin{frame}{Branching as a Markov Decision Process}
-  Graph-Q-SAT turns the CDCL search into an MDP $(\mathcal S,\mathcal A,P,r,\gamma)$:
-  \begin{itemize}
-    \item state $s$: the formula simplified by the partial assignment, with the learned
-          clauses, as a bipartite graph;
-    \item action $a$: an unassigned variable with a truth value, i.e., one decision;
-    \item reward $r=-0.1$ at every non-terminal step and $0$ at termination, so that
-          maximizing the return minimizes the number of decisions.
-  \end{itemize}
-  \vspace{1mm}
-  The goal is the action-value function
-  \[
-    Q^\star(s,a)=\mathbb E\big[\,r + \gamma \max_{a'} Q^\star(s',a')\,\big]
-    \qquad\text{(Bellman)},
-  \]
-  and the heuristic is $\pi(s)=\arg\max_a Q^\star(s,a)$ over the variable nodes.
-\end{frame}
-
 \begin{frame}{Deep Q-Learning (DQN)}
   $Q^\star$ is approximated by a network $Q_\theta$, fitted by minimizing the
   temporal-difference error over a replay buffer $\mathcal D$:
@@ -273,71 +237,6 @@
   hence $Q_\theta$ is a graph network that scores each variable node.
 \end{frame}
 
-\begin{frame}{Model: the encode--process--decode graph network}
-  \begin{columns}[c]
-    \begin{column}{0.4\textwidth}
-      \footnotesize
-      A graph-network block (Battaglia et al.) updates the edges, then the nodes, then
-      the global attribute:
-      \begin{align*}
-        e_{ij}' &= \phi^e(e_{ij}, v_i, v_j, u)\\
-        v_i'    &= \phi^v\big(\textstyle\sum_{j\in\mathcal N_i} e_{ij}', v_i, u\big)\\
-        u'      &= \phi^u(\bar e', \bar v', u)
-      \end{align*}
-      $\phi$ are perceptrons; the sum is the aggregation $\rho$ of the figure. The
-      encoder and the decoder act on each element independently; the core block is applied
-      $M=4$ times with shared weights, and the decoder gives two $Q$-values per variable.
-    \end{column}
-    \begin{column}{0.6\textwidth}
-      \centering
-      \includegraphics[width=\textwidth]{gqsat_epd.png}\\
-      {\scriptsize encode--process--decode: $\mathrm{GN}_{enc}\to\mathrm{GN}_{core}{\times}M\to\mathrm{GN}_{dec}$.}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Configuration and measure}
-  \begin{columns}[t]
-    \begin{column}{0.5\textwidth}
-      The configuration of Kurin et al.:
-      \begin{itemize}
-        \item node features: 2-dimensional one-hot (variable or clause); edge features: the
-              polarity; the global attribute: the scalar $0$;
-        \item embeddings of size 32 from the encoder, perceptrons with 64 hidden units in
-              the core, $M=4$ rounds; 71144 parameters;
-        \item Adam at $2\cdot10^{-5}$, $\gamma=0.99$, minibatches of 64, 50000 updates, at
-              most 500 decisions of the model per episode (the cap).
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      The measure, MRIR:
-      \[
-        \text{MRIR}=\operatorname{median}\frac{\#\text{iter}_{\text{MiniSat}}}{\#\text{iter}_{\text{model}}}
-      \]
-      the Median Relative Iteration Reduction over the instances of a family: above $1$ the
-      model takes fewer decisions than MiniSat. After the cap, VSIDS takes the remaining
-      decisions.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------- GAT
-\begin{frame}{Improvement idea: graph attention}
-  \begin{itemize}
-    \item In the core block a node sums the messages of all its neighbors with the same
-          weight; on a random formula the clauses are statistically alike, but in a
-          structured one they often play different roles (in graph coloring, ``at least one
-          color'' for a node and ``different colors'' for the ends of an edge).
-    \item Idea: weight the neighbors by learned coefficients that depend on the edge
-          embeddings, i.e., a Graph Attention Network (GAT) inside the core block.
-    \item In the terms of Battaglia et al., a non-local block inserted in the full
-          graph-network block.
-  \end{itemize}
-  \vfill
-  {\footnotesize\color{gray} \href{https://arxiv.org/abs/1710.10903}{Veli\v{c}kovi\'c et al.,
-  \emph{Graph Attention Networks}} (ICLR 2018).}
-\end{frame}
-
 \begin{frame}{Graph Attention Networks (GAT)}
   For a node $i$ with neighbors $\mathcal N_i$ and a shared linear map $W$, the attention
   weights each message by a learned relevance:
@@ -353,28 +252,17 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{GAT-Q-SAT and the two controls}
-  \begin{columns}[c]
-    \begin{column}{0.46\textwidth}
-      \footnotesize
-      GAT-Q-SAT adds two edge-featured attention layers (3 heads, then 1) between the node
-      and the global update of the core block, and keeps the sum: 113256 parameters, about
-      60\% more. A gain may then be due to the attention or to the capacity, and two controls
-      separate them:
-      \begin{itemize}
-        \item Graph-Q-SAT wide (104 hidden units, 113504 parameters, no attention);
-        \item attention aggregation (the sum replaced by an attention-weighted mean, 71627
-              parameters).
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.54\textwidth}
-      \centering
-      \includegraphics[width=\textwidth]{gatqsat_epd.png}\\
-      {\scriptsize the core block with a non-local block, a GAT with edge attention
-      $\alpha^e$ and messages $\beta^e$.}
-    \end{column}
-  \end{columns}
-\end{frame}
+% ================================================================ GRAPH-Q-SAT
+\sectiondivider{Graph-Q-SAT\\[2.5mm]{\Large\&}\\[2.5mm]GAT-Q-SAT}{%
+  \begin{itemize}
+    \item Branching as a decision process
+    \item Graph-Q-SAT and GAT-Q-SAT
+    \item Attention, capacity or depth: the three controls
+  \end{itemize}}{(ISPR + RL -- survey with extra coding)\\[2mm]
+  \href{https://arxiv.org/abs/1909.11830}{Kurin et al., \emph{Can Q-Learning with Graph
+  Networks Learn a Generalizable Branching Heuristic for a SAT Solver?}}}
+
+\input{../GATQSAT/slides/frames/method}
 
 % ================================================================ ALPHAZEROSAT
 \sectiondivider{AlphaZeroSAT}{%
@@ -450,174 +338,48 @@
   \end{columns}
 \end{frame}
 
-% ================================================================ IMPLEMENTATION
-\sectiondivider{Implementation\\[2.5mm]{\Large\&}\\[2.5mm]Results}{%
+\begin{frame}{The port of AlphaZeroSAT}
   \begin{itemize}
-    \item The port
-    \item Restricted heuristics
-    \item A test of the port
-    \item Where attention helps
+    \item AlphaZeroSAT was written for TensorFlow~1.x, with GSL in its C++ environment,
+          and can no longer be installed today.
+    \item The network and the AlphaZero loss are rewritten in PyTorch, GSL is removed
+          (the Dirichlet noise from C++11 \texttt{<random>}), and it trains end to end on a
+          GPU, on Colab with the checkpoints on Drive.
+    \item The port of Graph-Q-SAT, and the test of what it computes, are in the next
+          section.
+  \end{itemize}
+\end{frame}
+
+% ================================================================ PORT AND SETUP
+\sectiondivider{Port and setup}{%
+  \begin{itemize}
+    \item The port, and a test of what it computes
+    \item The measure and the reference solver
   \end{itemize}}{(the coding project)}
 
-\begin{frame}{The port: one current PyTorch stack}
+\input{../GATQSAT/slides/frames/setup}
+
+% ================================================================ RESULTS
+\sectiondivider{Results}{%
   \begin{itemize}
-    \item Graph-Q-SAT was written for PyTorch~1.1 and the compiled extensions of 2020
-          (\texttt{torch-scatter}, \texttt{torch-sparse}); AlphaZeroSAT for TensorFlow~1.x,
-          with GSL in its C++ environment. Neither can be installed today.
-    \item Graph-Q-SAT: the aggregations from \texttt{torch\_geometric.utils.scatter}, the
-          environment built without \texttt{gym.make}, the wrapper of MiniSat rebuilt against
-          \texttt{numpy}~2, the checkpoints of 2021 loaded with the current \texttt{GATConv}.
-    \item AlphaZeroSAT: the network and the AlphaZero loss rewritten in PyTorch, GSL removed
-          (the Dirichlet noise from C++11 \texttt{<random>}); it trains end to end on a GPU.
-    \item Both run on Colab with the checkpoints on Drive; the instances of Graph-Q-SAT live
-          in its repository, those of AlphaZeroSAT in \texttt{data/}.
-  \end{itemize}
-\end{frame}
+    \item Graph coloring, by size and by cap
+    \item Capacity, depth or attention
+    \item A change of the training distribution
+    \item Cross-domain transfer
+    \item Uniform random 3-SAT
+    \item Iterations and running time
+  \end{itemize}}{}
 
-\begin{frame}{Restricted heuristics: fewer forward passes}
-  Graph-Q-SAT reduces the iterations, but a forward pass of the network at each decision
-  costs more than VSIDS. Three ways of querying the network less (Shirokikh et al., 2023),
-  at evaluation time:
+\input{../GATQSAT/slides/frames/results}
+
+% ================================================================ FIELD
+\begin{frame}{Where the field went}
   \begin{itemize}
-    \item early release (\texttt{--release\_after D}): the model takes the first $D$
-          decisions, VSIDS the others;
-    \item action pool (\texttt{--action\_pool\_size L}): one forward pass gives the $L$
-          best actions, executed in order;
-    \item warm start (\texttt{--warmstart\_release}): the $Q$-values of the root
-          initialize the activities of VSIDS,
-          which then runs unaided.
-  \end{itemize}
-  On the instances of this project the search is too short for the saving to show, and
-  they are not measured.
-\end{frame}
-
-\begin{frame}{A test of the port}
-  \begin{itemize}
-    \item The checkpoints trained in 2021, evaluated again on the new stack, and compared
-          with the logs of 2021.
-    \item In 102 of 128 evaluations the scores of the instances coincide (as a multiset);
-          in the other 26 the median changes by at most $0.031$:
-  \end{itemize}
-  \begin{center}\small
-  \begin{tabular}{lcc}
-    \toprule \texttt{flat30-60}, cap 500 & 2021 & 2026 \\\midrule
-    Graph-Q-SAT & 1.833 & 1.833 \\
-    GAT-Q-SAT   & 2.000 & 2.000 \\\bottomrule
-  \end{tabular}
-  \end{center}
-  \begin{itemize}
-    \item The training path was checked by retraining the two coloring models from scratch
-          on the new stack.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Results: Graph-Q-SAT and GAT-Q-SAT at matched training set}
-  \begin{columns}
-    \begin{column}{0.58\textwidth}\centering
-      \includegraphics[width=\textwidth]{thesis.png}
-    \end{column}
-    \begin{column}{0.42\textwidth}\footnotesize
-      Mean MRIR at cap 500 over the families; ochre Graph-Q-SAT, violet GAT-Q-SAT.
-      \begin{itemize}
-        \item Graph coloring: GAT-Q-SAT ahead, $2.79$ against $2.07$.
-        \item Trained on random formulas (two runs, which differ much), tested on coloring: Graph-Q-SAT below MiniSat
-              ($0.89$), GAT-Q-SAT above it ($1.44$).
-        \item Satisfiable random 3-SAT: Graph-Q-SAT ahead ($2.83$ against $1.52$).
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Results: the MRIR against the cap on graph coloring}
-  \begin{columns}
-    \begin{column}{0.5\textwidth}\centering
-      \includegraphics[width=\textwidth, height=\goldenpower{-1}\textheight,
-        keepaspectratio]{graphqsat.png}
-    \end{column}
-    \begin{column}{0.5\textwidth}\centering
-      \includegraphics[width=\textwidth, height=\goldenpower{-1}\textheight,
-        keepaspectratio]{gatqsat.png}
-    \end{column}
-  \end{columns}
-  \vspace{1mm}
-  \begin{center}\footnotesize
-  One line per family, each in its color (the same in every figure); on the large families the decisions of
-  Graph-Q-SAT after the first few tens make the search longer.
-  \end{center}
-\end{frame}
-
-\begin{frame}{Results: the size of the instances}
-  \begin{columns}
-    \begin{column}{0.52\textwidth}\centering
-      \includegraphics[width=\textwidth]{generalization.png}\\[-1mm]
-      {\scriptsize Trained on random formulas: MRIR against the size (cap 500); here the gap narrows on the largest family.}
-    \end{column}
-    \begin{column}{0.48\textwidth}\small
-      Trained and tested on graph coloring, mean MRIR of five seeds at cap 500:
-      \begin{center}
-      \begin{tabular}{lccr}
-        \toprule family & Graph & GAT & $\Delta$ \\\midrule
-        \texttt{flat30-60}   & 1.93 & 1.93 & $-0.01$ \\
-        \texttt{flat125-301} & 2.42 & 3.49 & $+1.08$ \\
-        \texttt{flat150-360} & 2.04 & 3.50 & $+1.47$ \\
-        \texttt{flat200-479} & 1.31 & 2.45 & $+1.14$ \\\bottomrule
-      \end{tabular}
-      \end{center}
-      Graph-Q-SAT degrades on the large instances while GAT-Q-SAT degrades much less: the gap is large on the larger graphs.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Results: cross-domain transfer, with no retraining}
-  \centering
-  \includegraphics[width=\textwidth, height=\goldenpower{-1.5}\textheight,
-    keepaspectratio]{transfer.png}\\[1mm]
-  \begin{columns}
-    \begin{column}{0.96\textwidth}\footnotesize
-      The coloring-trained models with no retraining, cap 200, MRIR against the stronger
-      MiniSat.
-      On the eleven informative families GAT-Q-SAT is above MiniSat on eight and
-      Graph-Q-SAT on six, and GAT-Q-SAT is the better of the two on eight; the seeds of
-      the two models, however, overlap on all the families.
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Results: fewer iterations, and the running time}
-  \begin{center}\small
-  \begin{tabular}{lcc@{\qquad}cc@{\qquad}cc}
-    \toprule
-     & \multicolumn{2}{c}{cap $50$} & \multicolumn{2}{c}{cap $500$} & \multicolumn{2}{c}{cap $1000$} \\
-     & sec & MRIR & sec & MRIR & sec & MRIR \\
-    \midrule
-    Graph-Q-SAT & 2.44 & 1.61 & 21.61 & 1.31 & 29.84 & 1.17 \\
-    GAT-Q-SAT   & 3.74 & 2.26 & 15.31 & 2.45 & 15.01 & 2.44 \\
-    \bottomrule
-  \end{tabular}\\[1mm]
-  {\scriptsize \texttt{flat200-479}, median seconds per instance (mean over the four seeds run on the GPU) and MRIR (mean over the five)}
-  \end{center}
-  Each decision of a model is a forward pass of the network: GAT-Q-SAT costs more per
-  decision, but at larger caps it is the faster of the two, since it terminates in fewer
-  decisions. Both take seconds where MiniSat takes a fraction of a second, which is the point
-  of the restricted heuristics.
-\end{frame}
-
-% ================================================================ Conclusions
-\begin{frame}{Where the field went, and conclusions}
-  \small
-  \begin{itemize}
-    \item NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): graph attention over sum-aggregating layers,
-          supervised and queried once before the search, whose inference is paid offline; the same direction of
-          attention as GAT-Q-SAT.
-    \item Graph attention seems to help on structured problems (flat graph coloring), with a gap that
-          is large on the larger graphs, and also when the model is trained on random formulas; on
-          satisfiable uniform random 3-SAT Graph-Q-SAT is better.
-    \item A Graph-Q-SAT as large as GAT-Q-SAT does not close the gap, attention in place
-          of the sum is below Graph-Q-SAT everywhere, and attention in the pooling does not
-          improve GAT-Q-SAT; on thirteen SATLIB families GAT-Q-SAT transfers somewhat better,
-          but the seeds overlap.
-    \item The fixed-size network of AlphaZeroSAT cannot be applied to other sizes, which is
-          the motivation of the graph methods.
+    \item NeuroSAT $\to$ NeuroCore $\to$ NeuroBack (ICLR 2024): graph attention over
+          sum-aggregating layers, supervised and queried once before the search, whose
+          inference is paid offline; the same direction of attention as GAT-Q-SAT.
+    \item The fixed-size network of AlphaZeroSAT cannot be applied to other sizes, which
+          is the motivation of the graph methods.
   \end{itemize}
   \vspace{4mm}
   {\scriptsize Code and slides:
